@@ -1,6 +1,7 @@
 /**
  * Teleport
  * Copyright (C) 2023  Gravitational, Inc.
+ * Modified by YangLongPH (2026) for Bastion.
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Affero General Public License as published by
@@ -17,3 +18,9 @@
  */
 
 export { LockedAccessRequests } from './LockedAccessRequests/LockedAccessRequests';
+export {
+  AccessRequests,
+  ActiveAccessRequestBanner,
+} from './AccessRequests';
+export { RequestAccessModal } from './RequestAccessModal';
+export { accessRequestService } from './service';

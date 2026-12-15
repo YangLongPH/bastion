@@ -1,6 +1,7 @@
 /*
  * Teleport
  * Copyright (C) 2023  Gravitational, Inc.
+ * Modified by YangLongPH (2026) for Bastion.
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Affero General Public License as published by
@@ -91,6 +92,7 @@ import (
 	"github.com/gravitational/teleport/lib/agentless"
 	"github.com/gravitational/teleport/lib/agentusage"
 	"github.com/gravitational/teleport/lib/auth"
+	"github.com/gravitational/teleport/lib/auth/oidcoss"
 	"github.com/gravitational/teleport/lib/auth/accesspoint"
 	"github.com/gravitational/teleport/lib/auth/authclient"
 	"github.com/gravitational/teleport/lib/auth/keygen"
@@ -2555,6 +2557,7 @@ func (process *TeleportProcess) initAuthService() error {
 			RecordingMetadataProvider: recordingMetadataProvider,
 			ReleaseCtxTimeout:         cfg.Testing.ReleaseCtxTimeout,
 		}, func(as *auth.Server) error {
+			as.SetOIDCService(oidcoss.New(as))
 			if !process.Config.CachePolicy.Enabled {
 				return nil
 			}

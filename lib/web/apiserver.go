@@ -1,6 +1,7 @@
 /*
  * Teleport
  * Copyright (C) 2023  Gravitational, Inc.
+ * Modified by YangLongPH (2026) for Bastion.
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Affero General Public License as published by
@@ -1058,6 +1059,18 @@ func (h *Handler) bindDefaultEndpoints() {
 	h.GET("/webapi/github/login/web", h.WithRedirect(h.githubLoginWeb))
 	h.GET("/webapi/github/callback", h.WithMetaRedirect(h.githubCallback))
 	h.POST("/webapi/github/login/console", h.WithLimiter(h.githubLoginConsole))
+
+	// OIDC connector handlers (OSS build, see oidc_oss.go)
+	h.GET("/webapi/oidc/login/web", h.WithRedirect(h.oidcLoginWeb))
+	h.GET("/webapi/oidc/callback", h.WithMetaRedirect(h.oidcCallback))
+	h.POST("/webapi/oidc/login/console", h.WithLimiter(h.oidcLoginConsole))
+
+	// Access request handlers (OSS build, see access_requests_oss.go)
+	h.GET("/webapi/sites/:site/accessrequests", h.WithClusterAuth(h.accessRequestsListOSS))
+	h.POST("/webapi/sites/:site/accessrequests", h.WithClusterAuth(h.accessRequestCreateOSS))
+	h.POST("/webapi/sites/:site/accessrequests/:id/review", h.WithClusterAuth(h.accessRequestReviewOSS))
+	h.DELETE("/webapi/sites/:site/accessrequests/:id", h.WithClusterAuth(h.accessRequestDeleteOSS))
+	h.GET("/webapi/sites/:site/accessrequest-capabilities", h.WithClusterAuth(h.accessRequestCapabilitiesOSS))
 	// GitHub oauth callback for integrations/authenciated users.
 	h.POST("/webapi/github/integration/callback", h.WithAuth(h.githubIntegrationCallback))
 

@@ -1,6 +1,7 @@
 /*
  * Teleport
  * Copyright (C) 2023  Gravitational, Inc.
+ * Modified by YangLongPH (2026) for Bastion.
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Affero General Public License as published by
@@ -442,14 +443,17 @@ func (p *defaultModules) Features() Features {
 	})
 
 	return Features{
-		AutomaticUpgrades: p.automaticUpgrades,
-		SupportType:       proto.SupportType_SUPPORT_TYPE_FREE,
+		AutomaticUpgrades:       p.automaticUpgrades,
+		AdvancedAccessWorkflows: true,
+		SupportType:             proto.SupportType_SUPPORT_TYPE_FREE,
 		Entitlements: map[entitlements.EntitlementKind]EntitlementInfo{
+			entitlements.AccessRequests:     {Enabled: true, Limit: 0},
 			entitlements.App:                {Enabled: true, Limit: 0},
 			entitlements.DB:                 {Enabled: true, Limit: 0},
 			entitlements.Desktop:            {Enabled: true, Limit: 0},
 			entitlements.JoinActiveSessions: {Enabled: true, Limit: 0},
 			entitlements.K8s:                {Enabled: true, Limit: 0},
+			entitlements.OIDC:               {Enabled: true, Limit: 0},
 		},
 	}
 }

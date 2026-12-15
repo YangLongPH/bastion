@@ -1,6 +1,7 @@
 /**
  * Teleport
  * Copyright (C) 2023  Gravitational, Inc.
+ * Modified by YangLongPH (2026) for Bastion.
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Affero General Public License as published by
@@ -52,7 +53,7 @@ import {
 } from 'teleport/Navigation/categories';
 import { ListSessionRecordingsRoute } from 'teleport/SessionRecordings/list/ListSessionRecordingsRoute';
 
-import { LockedAccessRequests } from './AccessRequests';
+import { AccessRequests as AccessRequestsPage } from './AccessRequests';
 import { AccountPage } from './Account';
 import { AuditContainer as Audit } from './Audit';
 import { AuthConnectorsContainer as AuthConnectors } from './AuthConnectors';
@@ -103,7 +104,7 @@ class AccessRequests implements TeleportFeature {
     title: 'Access Requests',
     path: cfg.routes.accessRequest,
     exact: true,
-    component: LockedAccessRequests,
+    component: AccessRequestsPage,
   };
 
   hasAccess() {
