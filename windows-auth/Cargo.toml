@@ -1,0 +1,23 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/common",
+    "crates/auth-dll",
+    "crates/setup",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0 OR MIT"
+
+[profile.release]
+# CRITICAL: Never use panic = "abort" inside lsass.exe; FFI boundaries catch unwinds.
+panic = "unwind"
+opt-level = 2
+lto = "thin"
+codegen-units = 1
+strip = "debuginfo"
+
+[profile.dev]
+panic = "unwind"
