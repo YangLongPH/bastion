@@ -1,5 +1,6 @@
 // Teleport
 // Copyright (C) 2024 Gravitational, Inc.
+// Modified by YangLongPH (2026) for Bastion.
 //
 // This program is free software: you can redistribute it and/or modify
 // it under the terms of the GNU Affero General Public License as published by
@@ -183,8 +184,11 @@ impl Client {
                 params.allow_directory_sharing,
             )),
             "Teleport".to_string(), // directories will show up as "<directory> on Teleport"
-        )
-        .with_smartcard(SCARD_DEVICE_ID);
+        );
+        // No smart card when logging in with a password (xrdp).
+        if params.password.is_none() {
+            rdpdr = rdpdr.with_smartcard(SCARD_DEVICE_ID);
+        }
 
         if params.allow_directory_sharing {
             debug!("creating rdpdr client with directory sharing enabled");
@@ -1546,20 +1550,29 @@ fn create_config(params: &ConnectParams, pin: String, cgo_handle: CgoHandle) -> 
         monitor_extended_layout: None,
         relative_mouse_input: false,
         enable_tls: true,
-        enable_credssp: params.ad && params.nla,
+        // password logins (rdp=password, Go sets nla) use CredSSP/NTLM;
+        // xrdp passes nla=false, so it keeps plain TLS.
+        enable_credssp: params.nla && (params.ad || params.password.is_some()),
         enable_standard_rdp_security: false,
         enable_audio_playback: false,
         enable_audio_capture: false,
         timezone_info: TimezoneInfo::default(),
-        credentials: Credentials::SmartCard {
-            config: params.ad.then(|| SmartCardIdentity {
-                csp_name: "Microsoft Base Smart Card Crypto Provider".to_string(),
-                reader_name: "Teleport".to_string(),
-                container_name: "".to_string(),
-                certificate: params.cert_der.clone(),
-                private_key: params.key_der.clone(),
-            }),
-            pin,
+        credentials: match &params.password {
+            // xrdp (Linux) has no smart card logon.
+            Some(password) => Credentials::UsernamePassword {
+                username: params.username.clone(),
+                password: password.clone(),
+            },
+            None => Credentials::SmartCard {
+                config: params.ad.then(|| SmartCardIdentity {
+                    csp_name: "Microsoft Base Smart Card Crypto Provider".to_string(),
+                    reader_name: "Teleport".to_string(),
+                    container_name: "".to_string(),
+                    certificate: params.cert_der.clone(),
+                    private_key: params.key_der.clone(),
+                }),
+                pin,
+            },
         },
         domain: None,
         // Windows 10, Version 1909, same as FreeRDP as of October 5th, 2021.
@@ -1626,6 +1639,7 @@ pub struct ConnectParams {
     pub addr: String,
     pub kdc_addr: Option<String>,
     pub computer_name: Option<String>,
+    pub password: Option<String>,
     pub cert_der: Vec<u8>,
     pub key_der: Vec<u8>,
     pub screen_width: u16,

@@ -1,6 +1,7 @@
 /*
  * Teleport
  * Copyright (C) 2023  Gravitational, Inc.
+ * Modified by YangLongPH (2026) for Bastion.
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Affero General Public License as published by
@@ -94,6 +95,11 @@ type Config struct {
 	// connection activated PDU from the server, indicating that the server
 	// accepted our credentials and established the session.
 	OnActivated func()
+
+	// PasswordFn, when set, returns the password for the given login and the
+	// client logs in with username/password instead of a smart card.
+	// used for Linux hosts running xrdp.
+	PasswordFn func(login string) (string, error)
 }
 
 //nolint:unused // used in client.go that is behind desktop_access_rdp build flag

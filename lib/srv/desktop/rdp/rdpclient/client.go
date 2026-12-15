@@ -3,6 +3,7 @@
 /*
  * Teleport
  * Copyright (C) 2023  Gravitational, Inc.
+ * Modified by YangLongPH (2026) for Bastion.
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Affero General Public License as published by
@@ -438,6 +439,19 @@ func (c *Client) startRustRDP(ctx context.Context, certDER, keyDER []byte) error
 	computerName := C.CString(c.cfg.ComputerName)
 	defer C.free(unsafe.Pointer(computerName))
 
+	// [password] need only be valid for the duration of
+	// C.client_run. It is copied on the Rust side and
+	// thus can be freed here.
+	var pw string
+	if c.cfg.PasswordFn != nil {
+		var err error
+		if pw, err = c.cfg.PasswordFn(c.username); err != nil {
+			return trace.Wrap(err)
+		}
+	}
+	password := C.CString(pw)
+	defer C.free(unsafe.Pointer(password))
+
 	cert_der, err := utils.UnsafeSliceData(certDER)
 	if err != nil {
 		return trace.Wrap(err)
@@ -461,6 +475,7 @@ func (c *Client) startRustRDP(ctx context.Context, certDER, keyDER []byte) error
 			go_addr:          addr,
 			go_computer_name: computerName,
 			go_kdc_addr:      kdcAddr,
+			go_password:      password,
 			// cert length and bytes.
 			cert_der_len: C.uint32_t(len(certDER)),
 			cert_der:     (*C.uint8_t)(cert_der),

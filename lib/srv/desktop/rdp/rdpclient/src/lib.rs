@@ -1,5 +1,6 @@
 // Teleport
 // Copyright (C) 2023  Gravitational, Inc.
+// Modified by YangLongPH (2026) for Bastion.
 //
 // This program is free software: you can redistribute it and/or modify
 // it under the terms of the GNU Affero General Public License as published by
@@ -93,7 +94,7 @@ pub unsafe extern "C" fn free_string(ptr: *mut c_char) {
 /// # Safety
 ///
 /// The caller must ensure that cgo_handle is a valid handle and that
-/// go_addr, go_domain, go_kdc, cert_der, key_der point to valid buffers.
+/// go_addr, go_domain, go_kdc, go_password, cert_der, key_der point to valid buffers.
 #[no_mangle]
 pub unsafe extern "C" fn client_run(cgo_handle: CgoHandle, params: CGOConnectParams) -> CGOResult {
     trace!("client_run");
@@ -105,6 +106,13 @@ pub unsafe extern "C" fn client_run(cgo_handle: CgoHandle, params: CGOConnectPar
 
     let kdc = from_c_string(params.go_kdc_addr);
     let kdc = if kdc.is_empty() { None } else { Some(kdc) };
+
+    let password = from_c_string(params.go_password);
+    let password = if password.is_empty() {
+        None
+    } else {
+        Some(password)
+    };
 
     let computer_name = from_c_string(params.go_computer_name);
     let computer_name = if computer_name.is_empty() {
@@ -121,6 +129,7 @@ pub unsafe extern "C" fn client_run(cgo_handle: CgoHandle, params: CGOConnectPar
             username,
             addr,
             computer_name,
+            password,
             cert_der,
             key_der,
             kdc_addr: kdc,
@@ -529,6 +538,7 @@ pub struct CGOConnectParams {
     go_domain: *const c_char,
     go_kdc_addr: *const c_char,
     go_computer_name: *const c_char,
+    go_password: *const c_char,
     cert_der_len: u32,
     cert_der: *mut u8,
     key_der_len: u32,

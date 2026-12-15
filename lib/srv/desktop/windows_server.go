@@ -1,6 +1,7 @@
 /*
  * Teleport
  * Copyright (C) 2023  Gravitational, Inc.
+ * Modified by YangLongPH (2026) for Bastion.
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Affero General Public License as published by
@@ -794,6 +795,11 @@ func (s *WindowsService) connectRDP(ctx context.Context, log *slog.Logger, tdpCo
 		recConfig = types.DefaultSessionRecordingConfig()
 		recConfig.SetMode(types.RecordOff)
 		log.InfoContext(ctx, "desktop session will not be recorded, user's roles disable recording")
+	} else if v, _ := desktop.GetLabel(noRecordLabel); v == noRecordLabelValue {
+		// desktops labeled record=off are not recorded (saves disk).
+		recConfig = types.DefaultSessionRecordingConfig()
+		recConfig.SetMode(types.RecordOff)
+		log.InfoContext(ctx, "desktop session will not be recorded, desktop is labeled record=off")
 	} else {
 		recConfig, err = s.cfg.AccessPoint.GetSessionRecordingConfig(ctx)
 		if err != nil {
@@ -941,8 +947,10 @@ func (s *WindowsService) connectRDP(ctx context.Context, log *slog.Logger, tdpCo
 		Width:                 width,
 		Height:                height,
 		AD:                    !desktop.NonAD(),
-		NLA:                   nla,
-		OnActivated:           login.success,
+		// rdp=password desktops may require NLA (CredSSP with NTLM).
+		NLA:         nla || isPasswordDesktop(desktop),
+		OnActivated: login.success,
+		PasswordFn:  desktopPasswordFnFor(desktop, s.cfg.Clock.Now),
 	})
 	// before we check the error above, we grab the Windows user so that
 	// future audit events include the proper username
