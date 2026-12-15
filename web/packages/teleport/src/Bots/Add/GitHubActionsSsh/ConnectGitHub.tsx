@@ -1,6 +1,7 @@
 /**
  * Teleport
  * Copyright (C) 2023  Gravitational, Inc.
+ * Modified by YangLongPH (2026) for Bastion.
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Affero General Public License as published by
@@ -28,7 +29,6 @@ import Card from 'design/Card';
 import Flex from 'design/Flex';
 import * as Icons from 'design/Icon';
 import Input from 'design/Input';
-import Link from 'design/Link';
 import FieldInput from 'shared/components/FieldInput';
 import Select from 'shared/components/Select';
 import Validation, { Validator } from 'shared/components/Validation';
@@ -300,12 +300,8 @@ const MultipleHostsError = () => {
 const EnterpriseHostError = () => {
   return (
     <Box>
-      GitHub Enterprise Server Host requires Teleport Enterprise. Please use a
-      repository hosted at github.com or{' '}
-      <Link target="_blank" href="https://goteleport.com/signup/enterprise/">
-        contact us
-      </Link>
-      .
+      GitHub Enterprise Server Host is not supported in this build. Please use a
+      repository hosted at github.com.
     </Box>
   );
 };

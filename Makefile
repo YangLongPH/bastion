@@ -1,4 +1,5 @@
 # Make targets:
+# Modified by YangLongPH (2026) for Bastion.
 #
 #  all    : builds all binaries in development mode
 #  full   : builds all binaries for PRODUCTION use
@@ -407,19 +408,7 @@ all: version
 binaries:
 	$(MAKE) $(BINARIES)
 
-# Appending new conditional settings for community build type for tools.
-ifeq ("$(GITHUB_REPOSITORY_OWNER)","gravitational")
-# TELEPORT_LDFLAGS and TOOLS_LDFLAGS if appended will overwrite the previous LDFLAGS set in the BUILDFLAGS.
-# This is done here to prevent any changes to the (BUI)LDFLAGS passed to the other binaries
-TELEPORT_LDFLAGS ?= -ldflags '$(GO_LDFLAGS) -X github.com/gravitational/teleport/lib/modules.teleportBuildType=community'
-TOOLS_LDFLAGS ?= -ldflags '$(GO_LDFLAGS) $(KUBECTL_SETVERSION) -X github.com/gravitational/teleport/lib/modules.teleportBuildType=community'
-TELEPORT_UPDATE_ARTIFACT_SIGNATURE_PUBLIC_KEY_B64 ?=
-TELEPORT_UPDATE_ARTIFACT_SIGNATURE_BACKUP_PUBLIC_KEY_B64 ?=
-TELEPORT_UPDATE_ARTIFACT_SIGNATURE_ADDITIONAL_PUBLIC_KEY_B64 ?=
-TELEPORT_UPDATE_ARTIFACT_SIGNATURE_ADDITIONAL_BACKUP_PUBLIC_KEY_B64 ?=
-TELEPORT_UPDATE_DEV_BUILD ?=
-TELEPORT_UPDATE_LDFLAGS ?= -ldflags '$(GO_LDFLAGS) $(KUBECTL_SETVERSION) -X github.com/gravitational/teleport/lib/modules.teleportBuildType=community -X main.artifactSignaturePublicKeyB64=$(TELEPORT_UPDATE_ARTIFACT_SIGNATURE_PUBLIC_KEY_B64) -X main.artifactSignatureBackupPublicKeyB64=$(TELEPORT_UPDATE_ARTIFACT_SIGNATURE_BACKUP_PUBLIC_KEY_B64) -X main.artifactSignatureAdditionalPublicKeyB64=$(TELEPORT_UPDATE_ARTIFACT_SIGNATURE_ADDITIONAL_PUBLIC_KEY_B64) -X main.artifactSignatureAdditionalBackupPublicKeyB64=$(TELEPORT_UPDATE_ARTIFACT_SIGNATURE_ADDITIONAL_BACKUP_PUBLIC_KEY_B64)'
-endif
+# Standard OSS/AGPL build flags (community build overrides removed for Bastion).
 
 # By making these 3 targets below (tsh, tctl and teleport) PHONY we are solving
 # several problems:
@@ -2114,18 +2103,10 @@ test-compat:
 
 .PHONY: ensure-webassets
 ensure-webassets:
-# Stage the logo SVGs the Vite build will compress and embed. Runs before the
-# sha check so a change in GITHUB_REPOSITORY_OWNER produces a different web/
-# sha and forces a rebuild.
-ifeq ("$(GITHUB_REPOSITORY_OWNER)","gravitational")
-	@echo "copying teleport logo assets (community)";
-	@cp web/packages/design/src/assets/images/community-light.svg web/packages/teleport/public/app/logo-light.svg
-	@cp web/packages/design/src/assets/images/community-dark.svg  web/packages/teleport/public/app/logo-dark.svg
-else
-	@echo "copying teleport logo assets (agpl)";
-	@cp web/packages/design/src/assets/images/agpl-light.svg web/packages/teleport/public/app/logo-light.svg
-	@cp web/packages/design/src/assets/images/agpl-dark.svg  web/packages/teleport/public/app/logo-dark.svg
-endif
+# Stage the Bastion logo SVGs the Vite build will compress and embed.
+	@echo "copying bastion logo assets (agpl)";
+	@cp web/packages/design/src/assets/images/bastion-light.svg web/packages/teleport/public/app/logo-light.svg
+	@cp web/packages/design/src/assets/images/bastion-dark.svg  web/packages/teleport/public/app/logo-dark.svg
 	@if [[ "${WEBASSETS_SKIP_BUILD}" -eq 1 ]]; then mkdir -p webassets/teleport && mkdir -p webassets/teleport/app && cp web/packages/teleport/index.html webassets/teleport/index.html; \
 	else MAKE="$(MAKE)" "$(MAKE_DIR)/build.assets/build-webassets-if-changed.sh" OSS webassets/oss-sha build-ui web; fi
 

@@ -1,6 +1,7 @@
 /**
  * Teleport
  * Copyright (C) 2023  Gravitational, Inc.
+ * Modified by YangLongPH (2026) for Bastion.
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Affero General Public License as published by
@@ -24,7 +25,6 @@ import { Box, Card, Flex, H2, H3 } from 'design';
 import * as Icons from 'design/Icon';
 import { P } from 'design/Text/Text';
 
-import { ButtonLockedFeature } from 'teleport/components/ButtonLockedFeature';
 import {
   FeatureBox,
   FeatureHeader,
@@ -32,15 +32,13 @@ import {
 } from 'teleport/components/Layout';
 import cfg from 'teleport/config';
 import { useNoMinWidth } from 'teleport/Main';
-import { CtaEvent } from 'teleport/services/userEvent';
 import useTeleport from 'teleport/useTeleport';
 
 export function SupportContainer({ children }: { children?: React.ReactNode }) {
   const ctx = useTeleport();
   const cluster = ctx.storeUser.state.cluster;
 
-  // showCta returns the premium support value for enterprise customers and true for OSS users
-  const showCta = cfg.edition === 'ent' ? !cfg.premiumSupport : true;
+  const showCta = false;
 
   return (
     <Support
@@ -65,7 +63,6 @@ export const Support = ({
   tunnelPublicAddress,
   isCloud,
   children,
-  showPremiumSupportCta,
 }: Props) => {
   useNoMinWidth();
   const docs = getDocUrls(authVersion, isEnterprise);
@@ -98,36 +95,27 @@ export const Support = ({
               </IconBox>
               <H2>Support and Resource Pages</H2>
             </Flex>
-            <SupportButtonBox>
-              {showPremiumSupportCta && (
-                <ButtonLockedFeature event={CtaEvent.CTA_PREMIUM_SUPPORT}>
-                  Unlock Premium Support with&nbsp;Enterprise
-                </ButtonLockedFeature>
-              )}
-            </SupportButtonBox>
           </Flex>
           <SupportLinksFlex>
             <SupportLinkCategory>
               <H3 ml={2} mb={1}>
-                Contact Support
+                Source &amp; Support
               </H3>
-              {isEnterprise && !showPremiumSupportCta && (
-                <ExternalSupportLink
-                  title="Create a Support Ticket"
-                  url="https://support.goteleport.com"
-                />
-              )}
               <ExternalSupportLink
-                title="Ask the Community Questions"
-                url="https://github.com/gravitational/teleport/discussions"
+                title="Source Code (GitHub)"
+                url="https://github.com/YangLongPH/bastion"
               />
               <ExternalSupportLink
-                title="Request a New Feature"
-                url="https://github.com/gravitational/teleport/issues/new/choose"
+                title="Report an Issue"
+                url="https://github.com/YangLongPH/bastion/issues"
               />
               <ExternalSupportLink
-                title="Send Product Feedback"
-                url="mailto:support@goteleport.com"
+                title="License (AGPL-3.0)"
+                url="https://github.com/YangLongPH/bastion/blob/main/LICENSE"
+              />
+              <ExternalSupportLink
+                title="Bastion Setup Guide"
+                url="https://github.com/YangLongPH/bastion/blob/main/docs/fork/setup.md"
               />
             </SupportLinkCategory>
             <SupportLinkCategory>
@@ -152,16 +140,16 @@ export const Support = ({
                 Updates
               </H3>
               <ExternalSupportLink
-                title="Product Changelog"
+                title="Bastion Releases"
+                url="https://github.com/YangLongPH/bastion/releases"
+              />
+              <ExternalSupportLink
+                title="Upstream Changelog"
                 url={docs.changeLog}
               />
               <ExternalSupportLink
                 title="Upcoming Releases"
                 url={docs.upcomingReleases}
-              />
-              <ExternalSupportLink
-                title="Teleport Blog"
-                url="https://goteleport.com/blog/"
               />
             </SupportLinkCategory>
           </SupportLinksFlex>
@@ -185,7 +173,17 @@ export const Support = ({
           </Flex>
           <Flex flexDirection="column" justifyContent="center">
             <P>Cluster Name: {clusterId}</P>
-            <P>Teleport Version: {authVersion}</P>
+            <P>Bastion Version: {authVersion} (based on Teleport)</P>
+            <P>
+              License: GNU AGPL-3.0 (provided without warranty) — Source:{' '}
+              <a
+                href="https://github.com/YangLongPH/bastion"
+                target="_blank"
+                rel="noreferrer"
+              >
+                https://github.com/YangLongPH/bastion
+              </a>
+            </P>
             <P>Public Address: {publicURL}</P>
             {tunnelPublicAddress && (
               <P>Public SSH Tunnel: {tunnelPublicAddress}</P>
@@ -247,12 +245,6 @@ export const IconBox = styled(Box)`
 const SupportLinkCategory = styled(Flex)`
   flex-direction: column;
   gap: ${props => props.theme.space[1]}px;
-`;
-
-const SupportButtonBox = styled(Box)`
-  @media screen and (max-width: ${props => props.theme.breakpoints.small}) {
-    width: 100%;
-  }
 `;
 
 const SupportLinksFlex = styled(Flex)`
@@ -331,8 +323,8 @@ const DownloadLink = ({
 
   return (
     <ExternalSupportLink
-      title="Download Page"
-      url="https://goteleport.com/download/"
+      title="Bastion Releases"
+      url="https://github.com/YangLongPH/bastion/releases"
     />
   );
 };

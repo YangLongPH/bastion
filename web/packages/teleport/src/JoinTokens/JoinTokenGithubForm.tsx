@@ -1,6 +1,7 @@
 /**
  * Teleport
  * Copyright (C) 2025 Gravitational, Inc.
+ * Modified by YangLongPH (2026) for Bastion.
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Affero General Public License as published by
@@ -25,7 +26,6 @@ import ButtonIcon from 'design/ButtonIcon/ButtonIcon';
 import Flex from 'design/Flex/Flex';
 import { Plus } from 'design/Icon/Icons/Plus';
 import { Trash } from 'design/Icon/Icons/Trash';
-import Link from 'design/Link/Link';
 import Text from 'design/Text/Text';
 import FieldInput from 'shared/components/FieldInput/FieldInput';
 import { FieldSelect } from 'shared/components/FieldSelect';
@@ -212,15 +212,8 @@ export const JoinTokenGithubForm = ({
 
         {cfg.edition !== 'ent' ? (
           <Info alignItems="flex-start">
-            GitHub Enterprise Server configuration requires Teleport Enterprise.
-            Please use a repository hosted at github.com or{' '}
-            <Link
-              target="_blank"
-              href="https://goteleport.com/signup/enterprise/"
-            >
-              contact us
-            </Link>
-            .
+            GitHub Enterprise Server configuration is not supported in this
+            build. Please use a repository hosted at github.com.
           </Info>
         ) : undefined}
 

@@ -1,6 +1,7 @@
 /**
  * Teleport
  * Copyright (C) 2025 Gravitational, Inc.
+ * Modified by YangLongPH (2026) for Bastion.
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Affero General Public License as published by
@@ -16,17 +17,13 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-import styled, { useTheme } from 'styled-components';
+import styled from 'styled-components';
 
 import Box from 'design/Box';
-import Image from 'design/Image';
-
-import logoPoweredByDark from './logoPoweredByDark.svg';
-import logoPoweredByLight from './logoPoweredByLight.svg';
+import Link from 'design/Link';
+import Text from 'design/Text';
 
 export function PoweredByTeleportLogo() {
-  const theme = useTheme();
-  const src = theme.type === 'dark' ? logoPoweredByDark : logoPoweredByLight;
   return (
     <StyledBox
       py={3}
@@ -36,7 +33,15 @@ export function PoweredByTeleportLogo() {
         border: none;
       `}
     >
-      <Image src={src} maxWidth="100%" alt="powered by teleport" />
+      <Text typography="body2">
+        <Link
+          href="https://github.com/YangLongPH/bastion"
+          target="_blank"
+          rel="noreferrer"
+        >
+          Bastion · AGPL-3.0 Source
+        </Link>
+      </Text>
     </StyledBox>
   );
 }

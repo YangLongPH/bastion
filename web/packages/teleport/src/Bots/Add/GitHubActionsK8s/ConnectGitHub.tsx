@@ -1,6 +1,7 @@
 /**
  * Teleport
  * Copyright (C) 2025 Gravitational, Inc.
+ * Modified by YangLongPH (2026) for Bastion.
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Affero General Public License as published by
@@ -18,7 +19,7 @@
 
 import styled from 'styled-components';
 
-import { Box, H2, Link, Text } from 'design';
+import { Box, H2, Text } from 'design';
 import { Info } from 'design/Alert/Alert';
 import { ButtonPrimary, ButtonSecondary } from 'design/Button/Button';
 import Flex from 'design/Flex/Flex';
@@ -265,16 +266,9 @@ export function ConnectGitHub(props: FlowStepProps) {
                     alignItems="flex-start"
                     details={
                       <>
-                        GitHub Enterprise Server configuration requires Teleport
-                        Enterprise. Please use a repository hosted at github.com
-                        or{' '}
-                        <Link
-                          target="_blank"
-                          href="https://goteleport.com/signup/enterprise/"
-                        >
-                          contact us
-                        </Link>
-                        .
+                        GitHub Enterprise Server configuration is not supported
+                        in this build. Please use a repository hosted at
+                        github.com.
                       </>
                     }
                   >

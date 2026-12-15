@@ -1,6 +1,7 @@
 /**
  * Teleport
  * Copyright (C) 2023  Gravitational, Inc.
+ * Modified by YangLongPH (2026) for Bastion.
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Affero General Public License as published by
@@ -24,15 +25,20 @@ export const OnboardFooter = () => {
   return (
     <StyledFooter>
       <StyledContent>
-        <Text>&copy; Gravitational, Inc. All Rights Reserved</Text>
-        <StyledLink href={'https://goteleport.com/legal/tos/'} target="_blank">
-          Terms of Service
+        <Text>Bastion (based on Teleport) · AGPL-3.0 · No Warranty</Text>
+        <StyledLink
+          href={'https://github.com/YangLongPH/bastion'}
+          target="_blank"
+          rel="noreferrer"
+        >
+          Source Code
         </StyledLink>
         <StyledLink
-          href={'https://goteleport.com/legal/privacy/'}
+          href={'https://github.com/YangLongPH/bastion/blob/main/LICENSE'}
           target="_blank"
+          rel="noreferrer"
         >
-          Privacy Policy
+          License
         </StyledLink>
       </StyledContent>
     </StyledFooter>

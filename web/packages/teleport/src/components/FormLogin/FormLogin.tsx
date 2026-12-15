@@ -1,6 +1,7 @@
 /**
  * Teleport
  * Copyright (C) 2023  Gravitational, Inc.
+ * Modified by YangLongPH (2026) for Bastion.
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Affero General Public License as published by
@@ -67,8 +68,8 @@ export default function LoginForm(props: Props) {
     isPasswordlessEnabled,
     authProviders = [],
     primaryAuthType,
-    title = 'Sign in to Teleport',
-    ssoTitle = 'Sign in to Teleport with SSO',
+    title = 'Sign in to Bastion',
+    ssoTitle = 'Sign in to Bastion with SSO',
     scope,
   } = props;
 

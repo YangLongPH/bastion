@@ -1,6 +1,7 @@
 /**
  * Teleport
  * Copyright (C) 2023  Gravitational, Inc.
+ * Modified by YangLongPH (2026) for Bastion.
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Affero General Public License as published by
@@ -16,15 +17,12 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-import { useState } from 'react';
 import styled from 'styled-components';
 
-import { Box, ButtonPrimary, Flex, H1, Link, Text } from 'design';
-import { FieldCheckbox } from 'shared/components/FieldCheckbox';
+import { Box, Flex, Link, Text } from 'design';
 
 import FormLogin from 'teleport/components/FormLogin';
 import { LogoHero } from 'teleport/components/LogoHero';
-import cfg from 'teleport/config';
 
 import Motd from './Motd';
 import useLogin, { State } from './useLogin';
@@ -47,8 +45,6 @@ export function LoginComponent({
   clearAttempt,
   isPasswordlessEnabled,
   primaryAuthType,
-  licenseAcknowledged,
-  setLicenseAcknowledged,
   motd,
   showMotd,
   acknowledgeMotd,
@@ -59,12 +55,6 @@ export function LoginComponent({
   // we avoid rendering a loader/indicator since that will flicker as well
   if (checkingValidSession) {
     return null;
-  }
-
-  if (!licenseAcknowledged && cfg.edition === 'community') {
-    return (
-      <LicenseAcknowledgement setLicenseAcknowledged={setLicenseAcknowledged} />
-    );
   }
 
   return (
@@ -78,7 +68,7 @@ export function LoginComponent({
         <Motd message={motd} onClick={acknowledgeMotd} />
       ) : (
         <FormLogin
-          title={'Sign in to Teleport'}
+          title={'Sign in to Bastion'}
           authProviders={authProviders}
           auth2faType={auth2faType}
           preferredMfaType={preferredMfaType}
@@ -93,98 +83,30 @@ export function LoginComponent({
           scope={scope}
         />
       )}
-    </>
-  );
-}
-
-const LicenseBox = styled(Box)`
-  width: 100%;
-  max-width: 550px;
-  padding: ${props => props.theme.space[4]}px;
-  background-color: ${props => props.theme.colors.levels.surface};
-  border-radius: ${props => props.theme.radii[3]}px;
-  margin: auto;
-`;
-
-function LicenseAcknowledgement({
-  setLicenseAcknowledged,
-}: {
-  setLicenseAcknowledged(): void;
-}) {
-  const [checked, setChecked] = useState(false);
-
-  return (
-    <>
-      <LogoHero />
-      <LicenseBox>
-        <H1 mb={2}>Welcome to Teleport</H1>
-        <InfoText>
-          Companies may use Teleport Community Edition on the condition they
-          have less than 100 employees and less than $10MM in annual revenue. If
-          your company exceeds these limits, please{' '}
-          <Link
-            href="https://goteleport.com/signup/enterprise/?utm_campaign=CTA_terms_and_conditions&utm_source=oss&utm_medium=in-product"
-            target="_blank"
-          >
-            contact us
-          </Link>{' '}
-          to evaluate and use Teleport.
-        </InfoText>
-        <FieldCheckbox
-          mt={3}
-          mb={0}
-          checked={checked}
-          onChange={e => {
-            setChecked(e.target.checked);
-          }}
-          label={
-            <>
-              By clicking continue, you agree to our{' '}
-              <Link
-                href="https://github.com/gravitational/teleport/blob/master/build.assets/LICENSE-community"
-                target="_blank"
-              >
-                Terms and Conditions
-              </Link>
-              .
-            </>
-          }
-        />
-        <ButtonPrimary
-          disabled={!checked}
-          onClick={() => {
-            setLicenseAcknowledged();
-            window.location.reload();
-          }}
-          textTransform="none"
-          block
-          mt={3}
-        >
-          Continue
-        </ButtonPrimary>
-      </LicenseBox>
       <Footer>
-        <Text>©Gravitational, Inc. All Rights Reserved</Text>
+        <Text>Bastion (based on Teleport) · No Warranty</Text>
         <FooterLink
           as="a"
-          href="https://goteleport.com/legal/tos/"
+          href="https://github.com/YangLongPH/bastion"
           target="_blank"
+          rel="noreferrer"
         >
-          Terms of Service
+          Source Code
         </FooterLink>
         <FooterLink
           as="a"
-          href="https://goteleport.com/legal/privacy/"
+          href="https://github.com/YangLongPH/bastion/blob/main/LICENSE"
           target="_blank"
+          rel="noreferrer"
         >
-          Privacy Policy
+          AGPL-3.0 License
         </FooterLink>
       </Footer>
     </>
   );
 }
 
-const FooterLink = styled(Text)`
+const FooterLink = styled(Link)`
   color: ${props => props.theme.colors.text.main};
   text-decoration: none;
 `;
@@ -193,14 +115,7 @@ const Footer = styled(Flex)`
   width: 100%;
   position: absolute;
   bottom: 24px;
-  gap: 45px;
+  gap: 24px;
   justify-content: center;
-`;
-
-const InfoText = styled(Text)`
-  font-weight: 300;
-  line-height: 24px;
-
-  font-size: ${props => props.theme.fontSizes[3]}px;
-  color: ${p => p.theme.colors.text.muted};
+  flex-wrap: wrap;
 `;

@@ -1,6 +1,7 @@
 /**
  * Teleport
  * Copyright (C) 2023  Gravitational, Inc.
+ * Modified by YangLongPH (2026) for Bastion.
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Affero General Public License as published by
@@ -54,7 +55,7 @@ test('basic rendering', () => {
 
   // test rendering of logo and title
   expect(screen.getByRole('img')).toBeInTheDocument();
-  expect(screen.getByText(/sign in to teleport/i)).toBeInTheDocument();
+  expect(screen.getByText(/sign in to bastion/i)).toBeInTheDocument();
 });
 
 describe.each([
@@ -221,7 +222,7 @@ describe('test MOTD', () => {
 
     render(<LoginTest />);
 
-    expect(screen.getByText(/sign in to teleport/i)).toBeInTheDocument();
+    expect(screen.getByText(/sign in to bastion/i)).toBeInTheDocument();
     expect(screen.getByText(/Your access has changed/i)).toBeInTheDocument();
   });
 });

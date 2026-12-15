@@ -1,6 +1,7 @@
 /**
  * Teleport
  * Copyright (C) 2026  Gravitational, Inc.
+ * Modified by YangLongPH (2026) for Bastion.
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Affero General Public License as published by
@@ -29,7 +30,7 @@ export const DOCS_URL =
   'https://goteleport.com/docs/upgrading/agent-managed-updates/';
 export const TOOLS_DOCS_URL =
   'https://goteleport.com/docs/upgrading/client-tools-managed-updates/';
-export const SUPPORT_URL = 'https://support.goteleport.com';
+export const SUPPORT_URL = 'https://github.com/YangLongPH/bastion/issues';
 export const POLLING_INTERVAL_MS = 60_000; // 1 minute
 
 export const Card = styled(Box)`

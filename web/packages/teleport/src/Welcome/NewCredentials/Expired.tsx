@@ -1,6 +1,7 @@
 /**
  * Teleport
  * Copyright (C) 2023  Gravitational, Inc.
+ * Modified by YangLongPH (2026) for Bastion.
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Affero General Public License as published by
@@ -16,7 +17,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-import { H2, Link, P1 } from 'design';
+import { H2, P1 } from 'design';
 
 import { OnboardCard } from 'teleport/components/Onboard';
 
@@ -32,8 +33,7 @@ export function Expired({ resetMode = false }) {
       <P1>
         It appears that your {paraCodeTxt} code isn&apos;t valid anymore. Please
         contact your account administrator and request another {paraCodeTxt}{' '}
-        link or open a{' '}
-        <Link href="https://support.goteleport.com">support ticket</Link>.
+        link.
       </P1>
     </OnboardCard>
   );

@@ -1,6 +1,7 @@
 /**
  * Teleport
  * Copyright (C) 2023  Gravitational, Inc.
+ * Modified by YangLongPH (2026) for Bastion.
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Affero General Public License as published by
@@ -128,7 +129,7 @@ const TeleportLogo = ({
     <Image
       data-testid="teleport-logo"
       src={src}
-      alt="Teleport logo"
+      alt="Bastion logo"
       css={`
         padding-left: ${props => props.theme.space[3]}px;
         padding-right: ${props => props.theme.space[3]}px;
@@ -146,7 +147,7 @@ const TeleportLogo = ({
   );
 
   return withLink ? (
-    <HoverTooltip placement="bottom" tipContent="Teleport Resources Home">
+    <HoverTooltip placement="bottom" tipContent="Bastion Resources Home">
       <LinkLogoWrapper to={cfg.routes.root}>{logoContent}</LinkLogoWrapper>
     </HoverTooltip>
   ) : (

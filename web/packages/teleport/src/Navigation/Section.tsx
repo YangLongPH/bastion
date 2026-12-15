@@ -1,6 +1,7 @@
 /**
  * Teleport
  * Copyright (C) 2024 Gravitational, Inc.
+ * Modified by YangLongPH (2026) for Bastion.
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Affero General Public License as published by
@@ -466,24 +467,42 @@ function AGPLFooter() {
   const theme = useTheme();
   return (
     <LicenseFooter
-      title="AGPL Edition"
-      subText="Unofficial Version"
+      title="Bastion (AGPL-3.0)"
+      subText={
+        <Text
+          as="a"
+          href="https://github.com/YangLongPH/bastion"
+          target="_blank"
+          rel="noreferrer"
+          color={theme.colors.interactive.solid.accent.default}
+        >
+          Source Code &amp; License
+        </Text>
+      }
       infoContent={
         <>
-          {/* This is an independently compiled AGPL-3.0 version of Teleport. You */}
-          {/* can find the official release on{' '} */}
-          This is an independently compiled AGPL-3.0 version of Teleport.
-          <br />
-          Visit{' '}
+          Bastion is an independent AGPL-3.0 fork based on Teleport, provided
+          without warranty. Download the corresponding source code at{' '}
           <Text
             as="a"
-            href="https://goteleport.com/download/?utm_source=oss&utm_medium=in-product&utm_campaign=limited-features"
+            href="https://github.com/YangLongPH/bastion"
             target="_blank"
+            rel="noreferrer"
             color={theme.colors.interactive.solid.accent.default}
           >
-            the Downloads page
+            github.com/YangLongPH/bastion
           </Text>{' '}
-          for the official release.
+          or view the{' '}
+          <Text
+            as="a"
+            href="https://github.com/YangLongPH/bastion/blob/main/LICENSE"
+            target="_blank"
+            rel="noreferrer"
+            color={theme.colors.interactive.solid.accent.default}
+          >
+            AGPL-3.0 License
+          </Text>
+          .
         </>
       }
     />
@@ -491,26 +510,7 @@ function AGPLFooter() {
 }
 
 function CommunityFooter() {
-  const theme = useTheme();
-  return (
-    <LicenseFooter
-      title="Community Edition"
-      subText="Limited Features"
-      infoContent={
-        <>
-          <Text
-            as="a"
-            href="https://goteleport.com/signup/enterprise/?utm_source=oss&utm_medium=in-product&utm_campaign=limited-features"
-            target="_blank"
-            color={theme.colors.interactive.solid.accent.default}
-          >
-            Upgrade to Teleport Enterprise
-          </Text>{' '}
-          for SSO, just-in-time access requests, Access Graph, and much more!
-        </>
-      }
-    />
-  );
+  return <AGPLFooter />;
 }
 
 function LicenseFooter({
@@ -519,7 +519,7 @@ function LicenseFooter({
   infoContent,
 }: {
   title: string;
-  subText: string;
+  subText: ReactNode;
   infoContent: JSX.Element;
 }) {
   return (
