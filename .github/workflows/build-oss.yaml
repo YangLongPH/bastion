@@ -18,7 +18,7 @@ jobs:
 
     steps:
       - name: Checkout Teleport
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
 
       - name: Determine Toolchain Versions and cache paths
         run: |
@@ -71,7 +71,7 @@ jobs:
         run: sudo chown -R $(id -u):$(id -g) $HOME/.cache $HOME/.config
 
       - name: Checkout Teleport
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
 
       - name: Determine Toolchain Versions and cache paths
         run: |
@@ -116,7 +116,7 @@ jobs:
 
     steps:
       - name: Checkout Teleport
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
 
       - name: Setup Go
         uses: actions/setup-go@v7
