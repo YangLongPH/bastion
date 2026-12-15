@@ -1576,7 +1576,7 @@ dependencies = [
  "ironrdp-svc",
  "picky",
  "picky-asn1-der",
- "picky-asn1-x509",
+ "picky-asn1-x509 0.15.6",
  "rand 0.9.5",
  "serde_json",
  "sspi",
@@ -2255,7 +2255,7 @@ dependencies = [
  "pbkdf2",
  "picky-asn1",
  "picky-asn1-der",
- "picky-asn1-x509",
+ "picky-asn1-x509 0.15.6",
  "pkcs1 0.8.0-rc.4",
  "rand 0.10.4",
  "rand_core 0.10.1",
@@ -2312,6 +2312,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "picky-asn1-x509"
+version = "0.16.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "cec89648519f3512ee2fd81de3a398bd4eeb5f184f5c4c65b49def166aab2be1"
+dependencies = [
+ "base64 0.23.1",
+ "oid",
+ "picky-asn1",
+ "picky-asn1-der",
+ "serde",
+]
+
+[[package]]
 name = "picky-krb"
 version = "0.13.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2330,7 +2343,7 @@ dependencies = [
  "pbkdf2",
  "picky-asn1",
  "picky-asn1-der",
- "picky-asn1-x509",
+ "picky-asn1-x509 0.15.6",
  "rand 0.10.4",
  "rand_core 0.10.1",
  "serde",
@@ -2671,7 +2684,7 @@ dependencies = [
  "log",
  "picky",
  "picky-asn1-der",
- "picky-asn1-x509",
+ "picky-asn1-x509 0.16.0",
  "pretty_assertions",
  "qoi",
  "rand 0.9.5",
@@ -3332,7 +3345,7 @@ dependencies = [
  "picky",
  "picky-asn1",
  "picky-asn1-der",
- "picky-asn1-x509",
+ "picky-asn1-x509 0.15.6",
  "picky-krb",
  "pkcs1 0.8.0-rc.4",
  "portpicker",
@@ -4252,7 +4265,7 @@ dependencies = [
  "num-derive",
  "num-traits",
  "picky",
- "picky-asn1-x509",
+ "picky-asn1-x509 0.15.6",
  "rsa 0.10.0-rc.18",
  "sha1",
  "time",
