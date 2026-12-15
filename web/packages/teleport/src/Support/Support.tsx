@@ -115,7 +115,7 @@ export const Support = ({
               />
               <ExternalSupportLink
                 title="Bastion Setup Guide"
-                url="https://github.com/YangLongPH/bastion/blob/main/docs/fork/setup.md"
+                url="https://github.com/YangLongPH/bastion#quick-start"
               />
             </SupportLinkCategory>
             <SupportLinkCategory>
