@@ -1,6 +1,7 @@
 /**
  * Teleport
  * Copyright (C) 2023  Gravitational, Inc.
+ * Modified by YangLongPH (2026) for Bastion.
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Affero General Public License as published by
@@ -68,6 +69,7 @@ export function ResourceListItem({
     SecondaryIcon,
     listViewProps,
     ActionButton,
+    Badge,
     labels,
     requiresRequest = false,
     status,
@@ -196,6 +198,18 @@ export function ResourceListItem({
               <CopyButton value={name} ml={1} />
             )}
           </Box>
+          {Badge && (
+            <Box
+              ml={2}
+              minWidth="0"
+              maxWidth="50%"
+              css={`
+                flex-shrink: 0;
+              `}
+            >
+              {Badge}
+            </Box>
+          )}
         </Flex>
 
         {showScope && scope && (

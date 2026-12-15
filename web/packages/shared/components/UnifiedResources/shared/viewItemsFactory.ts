@@ -1,6 +1,7 @@
 /**
  * Teleport
  * Copyright (C) 2023  Gravitational, Inc.
+ * Modified by YangLongPH (2026) for Bastion.
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Affero General Public License as published by
@@ -43,12 +44,19 @@ import {
 } from '../types';
 import { guessAppIcon } from './guessAppIcon';
 
+function hostLabel(labels: { name: string; value: string }[]): string {
+  return labels?.find(l => l.name === 'host')?.value ?? '';
+}
+
 export function makeUnifiedResourceViewItemNode(
   resource: UnifiedResourceNode,
   ui: UnifiedResourceUi
 ): UnifiedResourceViewItem {
   const nodeSubKind = formatNodeSubKind(resource.subKind);
-  const addressIfNotTunnel = resource.tunnel ? '' : resource.addr;
+  // tunnel nodes have no address, show the IP from the host label.
+  const addressIfNotTunnel = resource.tunnel
+    ? hostLabel(resource.labels)
+    : resource.addr;
 
   return {
     scope: resource.scope,
@@ -162,19 +170,25 @@ export function makeUnifiedResourceViewItemDesktop(
   resource: UnifiedResourceDesktop,
   ui: UnifiedResourceUi
 ): UnifiedResourceViewItem {
+  // Linux hosts reached over xrdp are registered as Windows
+  // desktops with the label os=linux.
+  const linux = resource.labels.some(
+    l => l.name === 'os' && l.value === 'linux'
+  );
+  const desc = linux ? 'Linux Desktop' : 'Windows';
   return {
     scope: '',
     name: resource.name,
     SecondaryIcon: DesktopIcon,
-    primaryIconName: 'windows',
+    primaryIconName: linux ? 'linux' : 'windows',
     ActionButton: ui.ActionButton,
     labels: resource.labels,
     cardViewProps: {
-      primaryDesc: 'Windows',
+      primaryDesc: desc,
       secondaryDesc: resource.addr,
     },
     listViewProps: {
-      resourceType: 'Windows',
+      resourceType: desc,
       addr: resource.addr,
     },
     requiresRequest: resource.requiresRequest,
@@ -272,7 +286,18 @@ export function getDatabaseIconName(protocol: DbProtocol): ResourceIconName {
   }
 }
 
-export function mapResourceToViewItem({ resource, ui }: SharedUnifiedResource) {
+export function mapResourceToViewItem({
+  resource,
+  ui,
+}: SharedUnifiedResource): UnifiedResourceViewItem {
+  const item = mapResourceToViewItemWithoutBadge({ resource, ui });
+  return item && ui.Badge ? { ...item, Badge: ui.Badge } : item;
+}
+
+function mapResourceToViewItemWithoutBadge({
+  resource,
+  ui,
+}: SharedUnifiedResource) {
   switch (resource.kind) {
     case 'node':
       return makeUnifiedResourceViewItemNode(resource, ui);

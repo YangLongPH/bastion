@@ -1,6 +1,7 @@
 /**
  * Teleport
  * Copyright (C) 2023  Gravitational, Inc.
+ * Modified by YangLongPH (2026) for Bastion.
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Affero General Public License as published by
@@ -160,6 +161,11 @@ export interface UnifiedResourceGitServer {
 
 export type UnifiedResourceUi = {
   ActionButton: React.ReactElement;
+  /**
+   * Badge is an optional compact element rendered next to the resource
+   * description, e.g. who is currently connected to the resource.
+   */
+  Badge?: React.ReactElement;
 };
 
 export type UnifiedResourceDefinition =
@@ -190,6 +196,11 @@ export type UnifiedResourcesQueryParams = {
   // TODO(bl-nero): Remove this once filters are expressed as advanced search.
   kinds?: string[];
   includedResourceMode?: IncludedResourceMode;
+  /**
+   * labels are label filters selected in the filter panel. Values of the same
+   * key are OR'ed, different keys are AND'ed.
+   */
+  labels?: ResourceLabel[];
 };
 
 export interface UnifiedResourceViewItem {
@@ -199,6 +210,7 @@ export interface UnifiedResourceViewItem {
   primaryIconName: ResourceIconName;
   SecondaryIcon: typeof Icon;
   ActionButton: React.ReactElement;
+  Badge?: React.ReactElement;
   cardViewProps: CardViewSpecificProps;
   listViewProps: ListViewSpecificProps;
   requiresRequest?: boolean;

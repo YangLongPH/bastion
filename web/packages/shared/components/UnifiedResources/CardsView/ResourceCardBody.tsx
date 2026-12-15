@@ -1,6 +1,7 @@
 /**
  * Teleport
  * Copyright (C) 2026 Gravitational, Inc.
+ * Modified by YangLongPH (2026) for Bastion.
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Affero General Public License as published by
@@ -50,7 +51,7 @@ export function ResourceCardBody({
   resourceLabelConfig,
   onLabelClick,
 }: ResourceCardBodyProps) {
-  const { name, requiresRequest, ActionButton, labels, SecondaryIcon } =
+  const { name, requiresRequest, ActionButton, Badge, labels, SecondaryIcon } =
     viewItem;
   const { primaryDesc, secondaryDesc } = viewItem.cardViewProps;
 
@@ -88,6 +89,18 @@ export function ResourceCardBody({
               {secondaryDesc}
             </Text>
           </SingleLineBox>
+        )}
+        {Badge && (
+          <Box
+            ml={2}
+            minWidth="0"
+            maxWidth="60%"
+            css={`
+              flex-shrink: 0;
+            `}
+          >
+            {Badge}
+          </Box>
         )}
       </Flex>
       <LabelsContainer showAll={showAllLabels}>

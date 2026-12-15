@@ -1,6 +1,7 @@
 /**
  * Teleport
  * Copyright (C) 2023  Gravitational, Inc.
+ * Modified by YangLongPH (2026) for Bastion.
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Affero General Public License as published by
@@ -30,6 +31,8 @@ import { MultiselectMenu } from 'shared/components/Controls/MultiselectMenu';
 import { SortItem, SortMenu } from 'shared/components/Controls/SortMenu';
 import { ViewModeSwitch } from 'shared/components/Controls/ViewModeSwitch';
 
+import { FilterLabel } from './labelFilter';
+import { LabelFilters } from './LabelsFilter';
 import {
   IncludedResourceMode,
   ResourceHealthStatus,
@@ -97,6 +100,11 @@ interface FilterPanelProps {
    * Optional content rendered on the left side of the filter panel.
    */
   LeftContent?: React.ReactNode;
+  /**
+   * Label key/value pairs offered by the "Labels" filter. The filter is
+   * hidden when undefined.
+   */
+  availableLabels?: FilterLabel[];
 }
 
 export function FilterPanel({
@@ -124,6 +132,7 @@ export function FilterPanel({
     collapseLabelBtn: true,
   },
   LeftContent = null,
+  availableLabels,
 }: FilterPanelProps) {
   const { sort, kinds, statuses } = params;
 
@@ -197,6 +206,13 @@ export function FilterPanel({
               buffered
             />
           )}
+        {availableLabels && (
+          <LabelFilters
+            availableLabels={availableLabels}
+            selected={params.labels || []}
+            onChange={labels => setParams({ ...params, labels })}
+          />
+        )}
         {visibleFilterPanelFields.clusterOpts && ClusterDropdown}
         {visibleFilterPanelFields.resourceAvailabilityOpts &&
           availabilityFilter && (

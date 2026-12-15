@@ -1,6 +1,7 @@
 /**
  * Teleport
  * Copyright (C) 2023  Gravitational, Inc.
+ * Modified by YangLongPH (2026) for Bastion.
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Affero General Public License as published by
@@ -45,6 +46,8 @@ export interface Session {
   moderated?: boolean;
   // command is the command that was run to start this session.
   command?: string;
+  // owner is the Teleport user who started this session.
+  owner?: string;
 }
 
 export type SessionMetadata = {

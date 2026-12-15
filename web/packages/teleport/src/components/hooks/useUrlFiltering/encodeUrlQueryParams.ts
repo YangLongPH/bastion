@@ -1,6 +1,7 @@
 /**
  * Teleport
  * Copyright (C) 2023  Gravitational, Inc.
+ * Modified by YangLongPH (2026) for Bastion.
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Affero General Public License as published by
@@ -19,6 +20,10 @@
 import { formatSortType } from 'design/DataTable/sort';
 import { SortType } from 'design/DataTable/types';
 import { ResourceHealthStatus } from 'shared/components/UnifiedResources';
+import {
+  encodeFilterLabel,
+  FilterLabel,
+} from 'shared/components/UnifiedResources/labelFilter';
 
 export type EncodeUrlQueryParamsProps = {
   pathname: string;
@@ -28,6 +33,7 @@ export type EncodeUrlQueryParamsProps = {
   statuses?: ResourceHealthStatus[] | null;
   isAdvancedSearch?: boolean;
   pinnedOnly?: boolean;
+  labels?: FilterLabel[] | null;
 };
 
 export function encodeUrlQueryParams({
@@ -38,6 +44,7 @@ export function encodeUrlQueryParams({
   isAdvancedSearch = false,
   pinnedOnly = false,
   statuses,
+  labels,
 }: EncodeUrlQueryParamsProps) {
   const urlParams = new URLSearchParams();
 
@@ -62,6 +69,12 @@ export function encodeUrlQueryParams({
   if (statuses) {
     for (const status of statuses) {
       urlParams.append('status', status);
+    }
+  }
+
+  if (labels) {
+    for (const label of labels) {
+      urlParams.append('label', encodeFilterLabel(label));
     }
   }
 

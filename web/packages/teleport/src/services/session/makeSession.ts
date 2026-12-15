@@ -1,6 +1,7 @@
 /**
  * Teleport
  * Copyright (C) 2023  Gravitational, Inc.
+ * Modified by YangLongPH (2026) for Bastion.
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Affero General Public License as published by
@@ -43,6 +44,7 @@ export default function makeSession(json): Session {
     participantModes,
     moderated,
     command,
+    owner,
   } = json;
 
   const createdDate = created ? new Date(created) : null;
@@ -65,6 +67,7 @@ export default function makeSession(json): Session {
     participantModes: participantModes ?? [],
     moderated,
     command: command ?? '',
+    owner: owner ?? '',
   };
 }
 

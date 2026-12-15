@@ -1,6 +1,7 @@
 /**
  * Teleport
  * Copyright (C) 2023  Gravitational, Inc.
+ * Modified by YangLongPH (2026) for Bastion.
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Affero General Public License as published by
@@ -16,17 +17,22 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-import { useCallback, useMemo, useState, type JSX } from 'react';
+import { useCallback, useEffect, useMemo, useState, type JSX } from 'react';
 import styled from 'styled-components';
 
 import { Danger } from 'design/Alert';
 import Box from 'design/Box';
+import { ButtonSecondary } from 'design/Button';
 import Flex from 'design/Flex';
-import { DefaultTab } from 'gen-proto-ts/teleport/userpreferences/v1/unified_resource_preferences_pb';
+import {
+  AvailableResourceMode,
+  DefaultTab,
+} from 'gen-proto-ts/teleport/userpreferences/v1/unified_resource_preferences_pb';
 import { useInfoGuide } from 'shared/components/SlidingSidePanel/InfoGuide';
 import {
   BulkAction,
   FilterKind,
+  getResourceAvailabilityFilter,
   IncludedResourceMode,
   ResourceAvailabilityFilter,
   UnifiedResources as SharedUnifiedResources,
@@ -34,6 +40,13 @@ import {
   UnifiedResourcesPinning,
   useUnifiedResourcesFetch,
 } from 'shared/components/UnifiedResources';
+import {
+  addFilterLabel,
+  buildLabelsPredicateExpression,
+  collectFilterLabels,
+  FilterLabel,
+  joinPredicateExpressions,
+} from 'shared/components/UnifiedResources/labelFilter';
 import { buildPredicateExpression } from 'shared/components/UnifiedResources/shared/predicateExpression';
 import {
   getResourceId,
@@ -42,6 +55,11 @@ import {
 import { useStore } from 'shared/libs/stores';
 
 import { useTeleport } from 'teleport';
+import {
+  accessRequestService,
+  ActiveAccessRequestBanner,
+  RequestAccessModal,
+} from 'teleport/AccessRequests';
 import AgentButtonAdd from 'teleport/components/AgentButtonAdd';
 import { ClusterDropdown } from 'teleport/components/ClusterDropdown/ClusterDropdown';
 import Empty, { EmptyStateInfo } from 'teleport/components/Empty';
@@ -65,22 +83,84 @@ import { FeatureFlags } from 'teleport/types';
 import { useUser } from 'teleport/User/UserContext';
 import useStickyClusterId from 'teleport/useStickyClusterId';
 
+import {
+  getActiveSessionsForResource,
+  useActiveSessionsIndex,
+} from './activeSessions';
+import { ActiveSessionsBadge } from './ActiveSessionsBadge';
 import { ResourceActionButton } from './ResourceActionButton';
 import { StatusInfo } from './StatusInfo';
 
 export function UnifiedResources() {
   const { clusterId, isLeafCluster } = useStickyClusterId();
+  const [canRequest, setCanRequest] = useState(false);
+  const [requestTarget, setRequestTarget] = useState<UnifiedResource | null>(
+    null
+  );
+
+  useEffect(() => {
+    const abortController = new AbortController();
+    accessRequestService
+      .fetchCapabilities(clusterId, abortController.signal)
+      .then(caps => {
+        if (!abortController.signal.aborted) {
+          setCanRequest((caps.searchAsRoles || []).length > 0);
+        }
+      })
+      .catch(() => {
+        if (!abortController.signal.aborted) {
+          setCanRequest(false);
+        }
+      });
+    return () => abortController.abort();
+  }, [clusterId]);
+
+  const { preferences } = useUser();
+  const availabilityFilter: ResourceAvailabilityFilter | undefined = canRequest
+    ? getResourceAvailabilityFilter(
+        preferences.unifiedResourcePreferences?.availableResourceMode ??
+          AvailableResourceMode.UNSPECIFIED,
+        true
+      )
+    : undefined;
+
+  const getActionButton = useCallback(
+    (resource: UnifiedResource) => {
+      if (!resource.requiresRequest) {
+        return undefined;
+      }
+      return (
+        <ButtonSecondary
+          size="small"
+          onClick={() => setRequestTarget(resource)}
+        >
+          Request Access
+        </ButtonSecondary>
+      );
+    },
+    []
+  );
 
   return (
     <FeatureBox px={4}>
       <ResizingResourceWrapper>
+        <ActiveAccessRequestBanner />
         <SamlAppActionProvider>
           <ClusterResources
             key={clusterId} // when the current cluster changes, remount the component
             clusterId={clusterId}
             isLeafCluster={isLeafCluster}
+            availabilityFilter={availabilityFilter}
+            getActionButton={getActionButton}
           />
         </SamlAppActionProvider>
+        {requestTarget && (
+          <RequestAccessModal
+            clusterId={clusterId}
+            resource={requestTarget}
+            onClose={() => setRequestTarget(null)}
+          />
+        )}
       </ResizingResourceWrapper>
     </FeatureBox>
   );
@@ -223,7 +303,13 @@ export function ClusterResources({
           clusterId,
           {
             search: params.search,
-            query: buildPredicateExpression(params.statuses, params.query),
+            query: buildPredicateExpression(
+              params.statuses,
+              joinPredicateExpressions(
+                params.query,
+                buildLabelsPredicateExpression(params.labels)
+              )
+            ),
             pinnedOnly: params.pinnedOnly,
             sort: params.sort,
             kinds,
@@ -244,6 +330,7 @@ export function ClusterResources({
       [
         clusterId,
         params.kinds,
+        params.labels,
         params.pinnedOnly,
         params.query,
         params.search,
@@ -254,6 +341,12 @@ export function ClusterResources({
       ]
     ),
   });
+  const availableLabels = useAvailableLabels(
+    clusterId,
+    params.includedResourceMode
+  );
+  const activeSessions = useActiveSessionsIndex(clusterId);
+
   const { samlAppToDelete } = useSamlAppAction();
   const resources = useMemo(
     () =>
@@ -315,7 +408,14 @@ export function ClusterResources({
         params={params}
         fetchResources={fetch}
         resourcesFetchAttempt={attempt}
-        availabilityFilter={availabilityFilter}
+        availabilityFilter={
+          availabilityFilter
+            ? ({
+                ...availabilityFilter,
+                mode: params.includedResourceMode || availabilityFilter.mode,
+              } as ResourceAvailabilityFilter)
+            : undefined
+        }
         unifiedResourcePreferences={preferences.unifiedResourcePreferences}
         updateUnifiedResourcesPreferences={preferences => {
           updatePreferences({ unifiedResourcePreferences: preferences });
@@ -343,15 +443,28 @@ export function ClusterResources({
             emptyStateInfo={emptyStateInfo}
           />
         }
-        resources={resources.map(resource => ({
-          resource,
-          ui: {
-            ActionButton: getActionButton?.(
-              resource,
-              params.includedResourceMode
-            ) || <ResourceActionButton resource={resource} />,
-          },
-        }))}
+        resources={resources.map(resource => {
+          const sessions = getActiveSessionsForResource(
+            activeSessions,
+            resource
+          );
+          return {
+            resource,
+            ui: {
+              ActionButton: getActionButton?.(
+                resource,
+                params.includedResourceMode
+              ) || <ResourceActionButton resource={resource} />,
+              Badge: sessions.length ? (
+                <ActiveSessionsBadge sessions={sessions} />
+              ) : undefined,
+            },
+          };
+        })}
+        availableLabels={availableLabels}
+        onLabelClick={label =>
+          setParams({ ...params, labels: addFilterLabel(params.labels, label) })
+        }
         setParams={setParams}
         Header={
           <>
@@ -381,6 +494,59 @@ export function ClusterResources({
       />
     </>
   );
+}
+
+// Upper bound of resources scanned to build the label filter options. At our
+// scale (~100 resources) a single page covers everything.
+const LABELS_SCAN_PAGE_SIZE = 500;
+const LABELS_SCAN_MAX_PAGES = 4;
+
+/**
+ * useAvailableLabels lists the label key/value pairs offered by the label
+ * filter. There is no web API endpoint that lists labels, so they are derived
+ * from an unfiltered fetch of unified resources. Errors result in an empty
+ * list.
+ */
+function useAvailableLabels(
+  clusterId: string,
+  includedResourceMode: IncludedResourceMode
+): FilterLabel[] {
+  const teleCtx = useTeleport();
+  const [labels, setLabels] = useState<FilterLabel[]>([]);
+
+  useEffect(() => {
+    const abortController = new AbortController();
+    (async () => {
+      const resources: { labels?: FilterLabel[] }[] = [];
+      let startKey = '';
+      for (let page = 0; page < LABELS_SCAN_MAX_PAGES; page++) {
+        const response = await teleCtx.resourceService.fetchUnifiedResources(
+          clusterId,
+          {
+            searchAsRoles: '',
+            limit: LABELS_SCAN_PAGE_SIZE,
+            startKey,
+            includedResourceMode,
+          },
+          abortController.signal
+        );
+        resources.push(...response.agents);
+        startKey = response.startKey;
+        if (!startKey) {
+          break;
+        }
+      }
+      if (!abortController.signal.aborted) {
+        setLabels(collectFilterLabels(resources));
+      }
+    })().catch(() => {
+      // Label options are optional, the filter still works with
+      // labels added by clicking them on resources.
+    });
+    return () => abortController.abort();
+  }, [clusterId, includedResourceMode, teleCtx.resourceService]);
+
+  return labels;
 }
 
 const emptyStateInfo: EmptyStateInfo = {

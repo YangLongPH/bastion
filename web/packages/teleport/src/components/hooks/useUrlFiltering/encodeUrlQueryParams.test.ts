@@ -1,6 +1,7 @@
 /**
  * Teleport
  * Copyright (C) 2023  Gravitational, Inc.
+ * Modified by YangLongPH (2026) for Bastion.
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Affero General Public License as published by
@@ -58,6 +59,17 @@ const testCases: {
       sort: { fieldName: 'name', dir: 'ASC' },
     },
     expected: '/test?search=foobar&sort=name%3Aasc&pinnedOnly=false',
+  },
+  {
+    title: 'Label filters',
+    args: {
+      pathname: '/test',
+      labels: [
+        { name: 'env', value: 'prod' },
+        { name: 'gen', value: 'v1' },
+      ],
+    },
+    expected: '/test?pinnedOnly=false&label=env%3Dprod&label=gen%3Dv1',
   },
   {
     title: 'Sort only',

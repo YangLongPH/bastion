@@ -1,6 +1,7 @@
 /**
  * Teleport
  * Copyright (C) 2023  Gravitational, Inc.
+ * Modified by YangLongPH (2026) for Bastion.
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Affero General Public License as published by
@@ -21,6 +22,8 @@ import { Router } from 'react-router';
 
 import { SortType } from 'design/DataTable/types';
 import renderHook from 'design/utils/renderHook';
+
+import teleportHistory from 'teleport/services/history';
 
 import { useUrlFiltering } from './useUrlFiltering';
 
@@ -136,6 +139,51 @@ test('extracting params from URL with resource kinds and statuses', () => {
   });
 
   expect(current.params).toEqual(expected);
+});
+
+test('extracting label filters from URL', () => {
+  const url = '/test?label=env%3Dprod&label=gen%3Dv1&label=invalid';
+  const expected = {
+    kinds: null,
+    search: null,
+    sort: initialSort,
+    query: null,
+    labels: [
+      { name: 'env', value: 'prod' },
+      { name: 'gen', value: 'v1' },
+    ],
+  };
+
+  const history = createMemoryHistory({ initialEntries: [url] });
+
+  const { current } = renderHook(() => useUrlFiltering(initialParams), {
+    wrapper: Wrapper,
+    wrapperProps: { history },
+  });
+
+  expect(current.params).toEqual(expected);
+  expect(current.isSearchEmpty).toBe(false);
+});
+
+test('setParams keeps label filters in the URL', () => {
+  const history = createMemoryHistory({ initialEntries: ['/test'] });
+  const replace = jest
+    .spyOn(teleportHistory, 'replace')
+    .mockImplementation(() => {});
+
+  const { current } = renderHook(() => useUrlFiltering(initialParams), {
+    wrapper: Wrapper,
+    wrapperProps: { history },
+  });
+
+  current.setParams({
+    ...current.params,
+    labels: [{ name: 'env', value: 'prod' }],
+  });
+
+  expect(replace).toHaveBeenCalledWith(
+    expect.stringContaining('label=env%3Dprod')
+  );
 });
 
 const initialSort: SortType = {

@@ -1,6 +1,7 @@
 /**
  * Teleport
  * Copyright (C) 2023  Gravitational, Inc.
+ * Modified by YangLongPH (2026) for Bastion.
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Affero General Public License as published by
@@ -61,6 +62,8 @@ import { ResourcesResponse } from 'teleport/services/agents';
 import { useInfoGuide } from '../SlidingSidePanel/InfoGuide';
 import { CardsView } from './CardsView/CardsView';
 import { FilterPanel } from './FilterPanel';
+import { FilterLabel } from './labelFilter';
+import { SelectedLabelChips } from './LabelsFilter';
 import { ListView } from './ListView/ListView';
 import { ResourceTab } from './ResourceTab';
 import { getResourceId } from './shared/StatusInfo';
@@ -275,6 +278,12 @@ export interface UnifiedResourcesProps {
   FilterPanelLeftContent?: JSX.Element;
   /** Shows scopes and uses scope-aware resource keys. Defaults to false. */
   showScopes?: boolean;
+  /**
+   * Label key/value pairs offered by the "Labels" filter in the filter panel.
+   * The filter is hidden when undefined. Selected labels are stored in
+   * `params.labels`.
+   */
+  availableLabels?: FilterLabel[];
 }
 
 export function UnifiedResources(props: UnifiedResourcesProps) {
@@ -303,6 +312,7 @@ export function UnifiedResources(props: UnifiedResourcesProps) {
     showResourceSelectedIcon,
     FilterPanelLeftContent,
     showScopes = false,
+    availableLabels,
   } = props;
 
   const containerRef = useRef<HTMLDivElement>(null);
@@ -403,8 +413,10 @@ export function UnifiedResources(props: UnifiedResourcesProps) {
   // Using a useEffect for this prevents the "Add your first resource" component from being
   // shown for a split second when making a search after a search that yielded no results.
   useEffect(() => {
-    setIsSearchEmpty(!params?.query && !params?.search);
-  }, [params.query, params.search]);
+    setIsSearchEmpty(
+      !params?.query && !params?.search && !params?.labels?.length
+    );
+  }, [params.query, params.search, params.labels]);
 
   const onRetryClicked = () => {
     fetchResources({ force: true });
@@ -569,7 +581,11 @@ export function UnifiedResources(props: UnifiedResourcesProps) {
       footerElement = (
         <NoResults
           isPinnedTab={params.pinnedOnly}
-          query={params?.query || params?.search}
+          query={
+            params?.query ||
+            params?.search ||
+            params?.labels?.map(l => `${l.name}: ${l.value}`).join(', ')
+          }
           customText={noResultCustomText}
         />
       );
@@ -646,6 +662,7 @@ export function UnifiedResources(props: UnifiedResourcesProps) {
         expandAllLabels={expandAllLabels}
         ClusterDropdown={ClusterDropdown}
         LeftContent={FilterPanelLeftContent}
+        availableLabels={availableLabels}
         setExpandAllLabels={expandAllLabels => {
           setLabelsViewMode(
             expandAllLabels ? LabelsViewMode.EXPANDED : LabelsViewMode.COLLAPSED
@@ -690,6 +707,12 @@ export function UnifiedResources(props: UnifiedResourcesProps) {
           </>
         }
       />
+      {availableLabels && (
+        <SelectedLabelChips
+          labels={params.labels}
+          onChange={labels => setParams({ ...params, labels })}
+        />
+      )}
       {pinning.kind !== 'hidden' && (
         <Flex gap={4} mb={3}>
           {tabs.map(tab => (

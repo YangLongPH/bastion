@@ -1,6 +1,7 @@
 /**
  * Teleport
  * Copyright (C) 2023  Gravitational, Inc.
+ * Modified by YangLongPH (2026) for Bastion.
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Affero General Public License as published by
@@ -25,6 +26,7 @@ import {
   IncludedResourceMode,
   isResourceHealthStatus,
 } from 'shared/components/UnifiedResources';
+import { decodeFilterLabel } from 'shared/components/UnifiedResources/labelFilter';
 import { makeAdvancedSearchQueryForLabel } from 'shared/utils/advancedSearchLabelQuery';
 
 import { ResourceFilter, ResourceLabel } from 'teleport/services/agents';
@@ -64,6 +66,7 @@ export function useUrlFiltering(
         kinds: params.kinds,
         isAdvancedSearch: !!params.query,
         pinnedOnly: params.pinnedOnly,
+        labels: params.labels,
       })
     );
   }
@@ -92,6 +95,7 @@ export function useUrlFiltering(
         isAdvancedSearch: !!newParams.query,
         pinnedOnly: newParams.pinnedOnly,
         statuses: newParams.statuses,
+        labels: newParams.labels,
       })
     );
   }
@@ -107,11 +111,13 @@ export function useUrlFiltering(
         kinds: params.kinds,
         isAdvancedSearch: true,
         pinnedOnly: params.pinnedOnly,
+        labels: params.labels,
       })
     );
   };
 
-  const isSearchEmpty = !params?.query && !params?.search;
+  const isSearchEmpty =
+    !params?.query && !params?.search && !params?.labels?.length;
 
   return {
     isSearchEmpty,
@@ -135,6 +141,9 @@ function getResourceUrlQueryParams(searchPath: string): ResourceFilter {
   const statuses = searchParams.has('status')
     ? searchParams.getAll('status').filter(isResourceHealthStatus)
     : undefined;
+  const labels = searchParams.has('label')
+    ? searchParams.getAll('label').map(decodeFilterLabel).filter(Boolean)
+    : undefined;
 
   const processedSortParam = parseSortType(sort);
 
@@ -143,6 +152,7 @@ function getResourceUrlQueryParams(searchPath: string): ResourceFilter {
     search,
     kinds,
     statuses,
+    labels,
     // Conditionally adds the sort field based on whether it exists or not
     ...(!!processedSortParam && { sort: processedSortParam }),
     // Conditionally adds the pinnedResources field based on whether its true or not
