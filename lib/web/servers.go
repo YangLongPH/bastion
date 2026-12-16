@@ -361,7 +361,14 @@ func (h *Handler) desktopIsActive(w http.ResponseWriter, r *http.Request, p http
 		return nil, trace.Wrap(err)
 	}
 
+	// Optional login filter: on multi-session hosts (RDS) a session of another
+	// Windows user does not get disconnected, so only warn for the chosen login.
+	login := r.URL.Query().Get("login")
+
 	for _, tracker := range trackers {
+		if login != "" && !strings.EqualFold(tracker.GetLogin(), login) {
+			continue
+		}
 		// clt is an auth.ClientI with the role of the user, so
 		// clt.GetWindowsDesktops() can be used to confirm that
 		// the user has access to the requested desktop.

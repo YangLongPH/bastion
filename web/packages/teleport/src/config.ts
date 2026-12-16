@@ -1410,8 +1410,16 @@ const cfg = {
     return generatePath(cfg.api.desktopPath, { clusterId, desktopName });
   },
 
-  getDesktopIsActiveUrl(clusterId: string, desktopName: string) {
-    return generatePath(cfg.api.desktopIsActive, { clusterId, desktopName });
+  getDesktopIsActiveUrl(
+    clusterId: string,
+    desktopName: string,
+    login?: string
+  ) {
+    const path = generatePath(cfg.api.desktopIsActive, {
+      clusterId,
+      desktopName,
+    });
+    return login ? `${path}?login=${encodeURIComponent(login)}` : path;
   },
 
   getApplicationsUrl(clusterId: string, params: UrlResourcesParams) {
