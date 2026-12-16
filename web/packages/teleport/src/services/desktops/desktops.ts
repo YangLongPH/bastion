@@ -48,10 +48,11 @@ class DesktopService {
 
   checkDesktopIsActive(
     clusterId: string,
-    desktopName: string
+    desktopName: string,
+    login?: string
   ): Promise<boolean> {
     return api
-      .get(cfg.getDesktopIsActiveUrl(clusterId, desktopName))
+      .get(cfg.getDesktopIsActiveUrl(clusterId, desktopName, login))
       .then(json => json.active);
   }
 }

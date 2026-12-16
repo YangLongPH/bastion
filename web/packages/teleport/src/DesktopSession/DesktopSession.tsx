@@ -108,7 +108,11 @@ export function DesktopSession() {
           login: username,
         },
       }),
-      ctx.desktopService.checkDesktopIsActive(clusterId, desktopName),
+      ctx.desktopService.checkDesktopIsActive(
+        clusterId,
+        desktopName,
+        username
+      ),
     ]);
     if (mfaRequiredResponse.required) {
       return false;
